@@ -1,0 +1,107 @@
+ySALES REPORT GENERATOR — PROJECT OVERVIEW
+==========================================
+
+WHAT IT DOES
+------------
+This project takes a JSON file of monthly sales records and produces a
+professionally styled PDF report. It computes key metrics, renders four
+data visualizations, and assembles everything into a multi-section PDF
+with a cover page, table of contents, executive summary, charts, and a
+full data table.
+
+
+HOW TO RUN
+----------
+1. Install dependencies:
+      pip install matplotlib reportlab
+
+2. Run the entry point from inside the sales_report/ folder:
+      python generate_report.py
+
+3. The finished report is saved to:
+      output/sales_report.pdf
+
+
+PROJECT FILES
+-------------
+generate_report.py
+    The single entry point. Calls the other three modules in order:
+    load data -> generate charts -> build PDF. Prints progress and a
+    success message when done.
+
+data_loader.py
+    Reads sales_data.json and computes five things:
+    - Monthly totals (revenue + units sold, sorted Jan-Dec)
+    - Category-wise revenue breakdown
+    - Top 5 products by total revenue
+    - Region-wise revenue split
+    - High-level KPIs (total revenue, total units, best month)
+
+chart_generator.py
+    Uses matplotlib to produce four chart images saved to charts/:
+    - monthly_revenue.png  : bar chart of revenue per month
+    - category_pie.png     : pie chart of revenue by category
+    - mom_trend.png        : line chart of month-over-month trend
+    - top_products.png     : horizontal bar chart of top 5 products
+    All charts share a dark blue/red color theme and include titles,
+    axis labels, and legends.
+
+pdf_builder.py
+    Uses the ReportLab Platypus API to build the PDF. Sections:
+    - Cover page: title, generated date, 3 KPI summary boxes
+    - Table of Contents: clickable entries with internal bookmarks
+    - Executive Summary: narrative text + styled KPI table
+    - Charts & Visualizations: all 4 charts embedded as images
+    - Detailed Sales Records: full 84-row table with alternating
+      row colors and a repeating header row
+    Every content page has a footer with the report title and page number.
+
+data/sales_data.json
+    Source data. A JSON array of 84 records covering 12 months.
+    Each record has: month, product, category, units_sold, revenue, region.
+    Replace this file with your own data to generate a custom report,
+    as long as it follows the same field structure.
+
+charts/
+    Output folder for the four PNG chart images. Created automatically.
+
+output/
+    Output folder for the final PDF. Created automatically.
+
+
+DATA SCHEMA
+-----------
+Field        Type      Example
+-----------  --------  ----------------
+month        string    "Jan"
+product      string    "Laptop Pro X1"
+category     string    "Electronics"
+units_sold   integer   120
+revenue      float     144000
+region       string    "North"
+
+
+COLOR THEME
+-----------
+Dark Navy    #1a1a2e   (page backgrounds)
+Navy         #16213e   (table rows, panels)
+Blue         #0f3460   (headers, bars, accents)
+Accent Red   #e94560   (highlights, peak values, borders)
+
+
+DEPENDENCIES
+------------
+matplotlib   — chart generation
+reportlab    — PDF construction (Platypus API)
+Both are third-party packages installable via pip.
+All other imports (json, pathlib, collections, datetime) are stdlib.
+
+
+NOTES
+-----
+- Python 3.10 or higher is required.
+- Charts are generated first and saved as PNG files, which are then
+  embedded into the PDF by pdf_builder.py.
+- The PDF uses multiBuild (two-pass) so the table of contents page
+  numbers are accurate after the full document is laid out.
+- Running the script again overwrites any existing charts and PDF.
